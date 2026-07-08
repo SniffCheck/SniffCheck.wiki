@@ -2,7 +2,7 @@
 <a id="top" name="#top"></a>
 **[jump to current](#current)**
 
-Working notes from building SniffCheck, a small USB dongle that reads the RF around you(WiFi both bands + BLE) and says, in plain words, whether it looks safe These are the daily notes: what I did, what broke, and what I read to fix it. Newest entry is at the bottom — tap **[current](#current)** to jump straight to it
+Working notes from building SniffCheck, a small USB dongle that reads the RF around you(WiFi both bands + BLE) and says, in plain words, whether it looks safe These are the daily notes: what I did, what broke, and what I read to fix it. Newest entry is at the bottom 
 
 ---
 
