@@ -1,1 +1,1 @@
-**[jump to top →](#top)**
+**[jump to top](#top)**
