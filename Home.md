@@ -7,7 +7,6 @@ The goal was something a non technical person could plug in and read without me 
 These are working notes: what I did, what broke, and what I read to fix it A good bit of the firmware started as copy paste from the ESP IDF examples, trimmed down I also used AI to find reference code and to dig up fixes and articles online
 
 - **[Devlog](Devlog)** the daily log, newest entry at the bottom
-- **[Important Links](Important Links)** links worth checking out IMHO..
 
 ## Hardware
 
