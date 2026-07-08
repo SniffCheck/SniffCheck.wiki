@@ -16,7 +16,6 @@
 - [NVS Flash API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c5/api-reference/storage/nvs_flash.html)
 - [Heap Debug API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c5/api-reference/system/heap_debug.html)
 - [Memory Allocation API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c5/api-reference/system/mem_alloc.html)
-- [esp-web-tools](https://github.com/espressif/esp-web-tools)
 - [hello_world example](https://github.com/espressif/esp-idf/tree/master/examples/get-started/hello_world)
 
 ## worth checking out
