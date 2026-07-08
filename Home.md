@@ -10,4 +10,4 @@ These are working notes: what I did, what broke, and what I read to fix it A goo
 
 ## Hardware
 
-LilyGO T Dongle C5(ESP32 C5): dual band WiFi 6, BLE 6.0, 16 MB flash, 8 MB PSRAM, small ST7735 LCD Built with ESP IDF
+LilyGO T Dongle C5(ESP32 C5): dual band WiFi, BLE, 16 MB flash, 8 MB PSRAM, small ST7735 LCD Built with ESP IDF
