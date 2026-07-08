@@ -173,7 +173,7 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 - Ran into esp web tools not being able to flash the ESP32 C5, so I switched the Pages site to a vendored WebSerial ESPTool(the Adafruit / Nabu Casa engine), which handles the C5
 - Did the license pass: added LICENSE(Apache 2.0), NOTICE, and CREDITS.md, cited the PoPETs and WPES papers, and re derived the OUI / vendor data from IEEE and BT SIG so nothing shipped is a redistributed copy
 
-**Reference:** [esp web tools](https://github.com/espressif/esp-web-tools), [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+**Reference:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
 **AI:** used an assistant to help put together the public README and the CREDITS / NOTICE wording, then rewrote it in my own voice and checked every attribution by hand
 
 ## June 24, 2026
@@ -231,7 +231,7 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 - Did a lot of reading on how wardrivers are built to widen the scan, changed the dwell time across all the channels, and sorted out a country code issue that showed up while testing the DFS channels Still not matching dedicated wardrivers, but good enough for the prototype Started poking at EasyEDA for the eventual custom PCB
 - Started organizing these dev notes into a GitHub wiki so the weekly and daily logs live somewhere readable instead of only in the repo
 
-**Reference:** [esp web tools](https://github.com/espressif/esp-web-tools); wardriving dwell/channel plan reading(WiGLE, community wardrive builds)
+**Reference:** wardriving dwell/channel plan reading(WiGLE, community wardrive builds)
 **AI:** used an assistant to help set up the GitHub wiki structure and its navigation(Home page, sidebar, page layout)
 
 <a id="current" name="current"></a>
