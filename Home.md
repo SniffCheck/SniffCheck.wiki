@@ -1,4 +1,4 @@
-# SniffCheck devlog
+# SniffCheck Wiki
 
 Working notes from building SniffCheck, a small USB dongle that reads the RF around you(WiFi both bands + BLE) and tells you, in plain words, whether it looks safe
 
