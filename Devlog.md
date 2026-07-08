@@ -224,8 +224,6 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 **Reference:** ESP IDF [heap debugging](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/system/heap_debug.html)(`heap_caps_*`, internal vs PSRAM)
 **AI:** used an assistant to push back on my own TWT theory and to help structure the file by file bisect that found the real cause
 
-<a id="current" name="current"></a>
-
 ## July 3, 2026
 
 - Staged the merged firmware image plus checksums into the web flasher path so someone can flash the release from a browser with no toolchain
@@ -235,6 +233,14 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 
 **Reference:** [esp web tools](https://github.com/espressif/esp-web-tools); wardriving dwell/channel plan reading(WiGLE, community wardrive builds)
 **AI:** used an assistant to help set up the GitHub wiki structure and its navigation(Home page, sidebar, page layout)
+
+<a id="current" name="current"></a>
+
+## July 8, 2026
+
+- finalized the public release of the source code for the firmware and the wiki
+- Pushed both to github
+- I didn't keep track of getting all my notes all together for my devlog page buuuuut that happened over the past few days. The goal is for everyone to be able to see how things have come about and maybe encourage others to take a stab at diving into a big project
 
 ---
 
