@@ -242,6 +242,19 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 - Pushed both to github
 - I didn't keep track of getting all my notes all together for my devlog page buuuuut that happened over the past few days. The goal is for everyone to be able to see how things have come about and maybe encourage others to take a stab at diving into a big project
 
+<a id="current" name="current"></a>
+
+## July 9, 2026
+
+- Chased down "viewer asset missing" screen on the web report. I had an idea it was coming from some edits I made to `report.html` so I started there, used **AI** to take a look at the git history for all my html edits and found where I deleted a tag on accident when I was changing the rf env estimate section. I was able to jsut copy it straight from the diff and add it back and wha-lah..
+- Renamed the "Add rescan" button to **Import** and made do what the BYOS does from the dashboard: add a SniffCheck export and it aggregates locally, add in Biscuit, Wigle, Kismet, generic wardrive CSV/JSON/JSONL and it carves it and pipes through SniffChecks so it gets named and categorized, and folds them into the multi-scan view(still wip because we want to add a slider and some MAC ana down the road, for now just a placeholder). Also made that import **additive** — it used to wipe whatever was already captured, now it just adds the imported stuff on top
+- Privacy clusters now surface a name or vendor on the card instead of just the MAC, **only if theres something other than a MAC**
+- UI: a green/red online-offline dot next to the logo so you know if you're actually connected to the device and made the whole header scroll so there's more room screen space                                                                                              
+- Looked into why "Apple, Inc" was false flagging so much. I had a feeling it was leftover from when I was still hardcoding everything so I used AI to list all the hard coded bluetooth sig identifiers(which i thought i got rid of but found an old todo subtask I completely forgot to actually do) *the fix(don't claim Apple for a bare iBeacon)* still not perfect but its getting there. We will probably be working on this for a while.. 
+- Pushed a new firmware image w/ checksums and the relevant code edits to keep it open source then typed up this devlog :dancers: I have a intimate love hate relationship with documentation                               
+**Reference:** iBeacon uses Bluetooth company ID 0x004C as a fixed prefixnumbers](https://www.bluetooth.com/specifications/assigned-numbers/) for the company-ID table.
+**AI:** used an assistant to port the browser viewer and to trace the `Apple-ID` false flagging back through the BLE decode path
+
 ---
 
 <!--
