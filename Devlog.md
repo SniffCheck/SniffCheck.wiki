@@ -242,8 +242,6 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 - Pushed both to github
 - I didn't keep track of getting all my notes all together for my devlog page buuuuut that happened over the past few days. The goal is for everyone to be able to see how things have come about and maybe encourage others to take a stab at diving into a big project
 
-<a id="current" name="current"></a>
-
 ## July 9, 2026
 
 - Chased down "viewer asset missing" screen on the web report. I had an idea it was coming from some edits I made to `report.html` so I started there, used **AI** to take a look at the git history for all my html edits and found where I deleted a tag on accident when I was changing the rf env estimate section. I was able to jsut copy it straight from the diff and add it back and wha-lah..
@@ -254,6 +252,18 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 - Pushed a new firmware image w/ checksums and the relevant code edits to keep it open source then typed up this devlog :dancers: I have a intimate love hate relationship with documentation                               
 **Reference:** iBeacon uses Bluetooth company ID 0x004C as a fixed prefixnumbers](https://www.bluetooth.com/specifications/assigned-numbers/) for the company-ID table.
 **AI:** used an assistant to port the browser viewer and to trace the `Apple-ID` false flagging back through the BLE decode path
+
+
+<a id="current" name="current"></a>
+
+## July 10, 2026
+
+- Was going through the branches and found some features I didn't merge in the last commit
+- Renamed Alerts to Notifications everywhere the user sees the word — tab, tile, dashboard quick tabs, all the copy It was never an alarm system, it's a heads up, and the wording should say so The capture format keeps the `alert` record type so old captures still load
+- Updated the schema and fw identifiers across the firmware
+- Closed all the c5 branches, just waiting on the s3 to arrive so i can start playing with the ePup ecosystem
+**References** Just the private git logs **AI** Used ai to do a quality check across all the schema/fw references
+
 
 ---
 
