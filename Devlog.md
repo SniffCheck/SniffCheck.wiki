@@ -254,7 +254,6 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 **AI:** used an assistant to port the browser viewer and to trace the `Apple-ID` false flagging back through the BLE decode path
 
 
-<a id="current" name="current"></a>
 
 ## July 10, 2026
 
@@ -263,6 +262,103 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 - Updated the schema and fw identifiers across the firmware
 - Closed all the c5 branches, just waiting on the s3 to arrive so i can start playing with the ePup ecosystem
 **References** Just the private git logs **AI** Used ai to do a quality check across all the schema/fw references
+
+## July 12, 2026
+
+- Made the WebAP reuse one Wi-Fi password for the whole boot so reconnecting after a scan doesn't need a new key Kept it RAM only, never written to NVS, so a power cycle still mints a fresh one
+- Built a reconnect flow into the WebAP: kick off a scan(stations, CSI, packet capture, or a full rescan from the dashboard) and the page shows a local countdown while the AP is down, then a reconnect button that stays grey until it turns green The button re checks that the device actually answers before it reloads, so it stops dead reloading while the laptop hasn't rejoined the AP yet
+- Chased down an "AP never came back after Start new scan" bug: a web triggered rescan only re opened the AP in Adv mode with auto AP on, so a Lite device got stranded on the LCD summary Forced the relaunch for any scan kicked off from the dashboard
+- Tightened the cross scan cluster tab to only show one device seen in both scans with over 70 confidence, and dropped the concurrent product groups from that view
+- Added a "possible sibling units" caveat to the NIC cluster panel two identical units bought together sit at consecutive MACs side by side and look exactly like one multi SSID radio on RF alone, so the panel now says so when nothing but hardware address proximity ties them
+
+**Reference:** ESP IDF [`esp_wifi` SoftAP](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/network/esp_wifi.html)(AP config, WPA2 PSK, station reconnect)
+**AI:** built the reconnect timer, the cross scan tightening, and the sibling caveat with an assistant, then hardware tested the scan/reconnect loop and traced the dashboard AP relaunch bug from what actually broke on the device
+
+## July 14, 2026
+
+- Started the wired cluster: instead of one stick, three T Dongle C5s working together, one master and two scanning arms, linked over the C5's little 4 pin Qwiic connector The catch is that connector is wired for UART, not I2C, so I re routed it in the GPIO matrix, SDA on GPIO11 and SCL on GPIO12, and leaned on the C5's internal pull ups since there aren't any on the board
+- Wrote a throwaway link test firmware first, before touching any real scan code, just to prove the cabling, each arm answers a magic byte and the master shows LINK 2/2 on its LCD One arm wouldn't answer until I reseated its cable
+- Cut the red V+ wire on every arm's Qwiic cable so three USB powered sticks don't backfeed each other's power rails, the passive hub between them needs no power of its own
+- Got the arms running the real headless scan stack(both bands + BLE, no display) and packing results into a scanset the master pulls back chunk by chunk over I2C, CRC 16 on each chunk
+- Added a Dog Park control tab to the on device dashboard: arm control, a walk mode, a live waterfall log, and a phone GPS + wall clock stand in stamped onto each record until the GPS hardware shows up
+
+**Reference:** ESP IDF [I2C](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/peripherals/i2c.html)(master/slave, internal pull ups); LilyGO T Dongle C5 pinout
+
+## July 15, 2026
+
+- Took a run at moving the cluster's UI off the device entirely: the device becomes a headless JSON API and a web app reads it over the LAN Wired up one time SoftAP + QR provisioning to hand the device Wi-Fi credentials(never hardcoded, stored in NVS), then join a router in station mode and announce itself over mDNS
+- Got a live cross origin fetch working from the hosted page to the device, with an origin allowlist that rejects everything but our own page
+
+**Reference:** ESP IDF [`esp_wifi`](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/network/esp_wifi.html) station mode + `espressif/mdns`; browser Local Network Access
+
+## July 16, 2026
+
+- Threw the whole hosted control plane out The web app approach needs a very recent desktop browser to reach a device on the local network, and it plain never works on iPhones(no Web Serial, no LNA in WebKit), so it was dead exactly where it needs to work, out in the field
+- Went back to router free, SoftAP only: plug in, join the device's own AP, everything served on device at 192.168.4.1 Deleted the station/mDNS code and the CORS and provisioning endpoints that went with it
+- Renamed the report's "Notifications" nav chip to "Notices"
+
+**Reference:** the WebKit / iOS gaps around Web Serial and Local Network Access that killed the hosted approach
+
+## July 17, 2026
+
+- Brought up a dedicated cluster head on a LilyGO T Dongle S3: it masters the I2C bus, hosts the dashboard, and writes a durable capture log to a 128 GB microSD card
+- Built it as a ladder I could bisect, boot, then the web AP, then I2C master, then SD, then the little ST7735, each step flashable and stamped in the boot banner so a regression pins to a step instead of the whole thing
+- Fought the SD path, this IDF's FAT driver has no exFAT so the card has to be FAT32, and long filenames silently fail to create until you turn on the long filename heap Also relearned that sdkconfig defaults only apply on first generation, so a stale sdkconfig has to be deleted for new settings to take
+- Confirmed the display and the full 128 GB SD write path on the bench
+
+**Reference:** ESP IDF [FAT filesystem](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/storage/fatfs.html)(LFN heap, no exFAT, SD over SDMMC)
+
+## July 18, 2026
+
+- Added a fourth stick, a C5 "brain" whose only job is analysis: the head relays each arm's scanset to it, it merges the two arms into one deduped set, and the head reads the verdict back Closed that relay → merge → verdict loop end to end, and the non zero cross arm duplicates(39 unique, 29 dup out of a 60 + 77 record pair) proved the merge is actually deduping, not just concatenating
+- Chased a nasty screen freeze on the head that turned out to have nothing to do with the scan, the LCD's SPI completion interrupt lives on core 0, so drawing the join screen QR from a task on core 1 deadlocked behind Wi-Fi mid draw Fixed by pinning the UI task to core 0 and compositing the QR into one framebuffer instead of ~1100 tiny one pixel blits The single core C5 had never shown this, it only appears once there are two cores to split across
+- Split the scan coverage so the two arms actually sweep different channels instead of both scanning the whole map, the "2.4/5G" label had been cosmetic Cross arm duplicates dropped from 31 to 9
+- Started the brain's learning side: a small online statistical model(count min + Bloom filters + moving averages) that folds in one observation per merged window, plus a user configurable flagged signature watchlist that matches on observed evidence, never a hardcoded gadget list
+
+**Reference:** ESP IDF [SPI master](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/spi_master.html)(interrupt/core affinity); [count–min sketch](https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch) and [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter)
+**AI:** the cross core deadlock was a confusing one to stare at, used an assistant to reason through why a burst of tiny blits from core 1 would stall behind the core 0 SPI interrupt before I landed on the pin to core 0 + single blit fix
+
+## July 19, 2026
+
+- Gave the learning brain a sense of place: it fingerprints the persistent Wi-Fi landmarks in each window into a bloom signature and matches new windows against a small set of remembered places by containment, flipping a spot to "known" after a few visits, and you can name a place from the dashboard Added a "where am I" card to the report, tone coded I know this place / somewhere new / getting familiar
+- Made the whole learned model durable, not just the level counter, the brain checkpoints its entire sketch to the head's SD and restores it on boot, streamed both directions so the no PSRAM head never has to hold the ~41 KB blob at once A magic/schema/size/CRC guard means a stale or firmware changed checkpoint can never poison a running brain
+- Re enabled the head's SD log and made it card size agnostic, it watches free space and pauses the log below an 8 MB reserve instead of erroring mid write, then resumes when space frees
+- Reworked the watchlist card into clean popups(alert signatures, add a device, flagged results history) and added an environments tile view of the remembered places
+- Fixed a batch of false flags: a "law enforcement presence" summary record was getting flagged every scan even at zero matches with an all zero MAC Now it only flags on likely/confirmed, resolves to the strongest evidence device, and the token matching got tighter, bare "pineapple," "flock," and "kismet" had been catching cafés, birds, and an ordinary passive tool
+- Started animating the pup mascot on the report card, one packed sprite sheet plus a CSS step animation driven by live state(walk/sniff/dig/sit/stand), and sketched a one button "Fetch Runner" minigame in the Pup tab with a saved high score
+
+**Reference:** ESP IDF [NVS](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/storage/nvs_flash.html)(model persistence); [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter) containment matching
+
+## July 20, 2026
+
+- Made a topology call and flipped the whole cluster around The head S3 has no PSRAM, so its report buffer is tiny and drops sightings on a long walk The C5 brain has 8 MB of PSRAM and already produces the merged result, so the brain becomes the master and web host and the S3 drops back to a slave service node doing SD, watchlist, and display Verified the inverted rig end to end, no SoftAP RAM starvation, no bus wedge
+- Solved the "long walk loses data" problem properly by making the browser the durable store, the device serves only new records past a cursor and the browser keeps everything in IndexedDB keyed per device and per scan session, so thousands of sightings survive even though device RAM can't hold them all at once
+- Gave the S3 its own eyes, since it no longer hosts the web AP its Wi-Fi and BLE radios are free, so it runs a continuous background scan feeding the same watchlist, gated by the armed toggle Getting Wi-Fi and BLE to coexist on the no PSRAM S3 alongside I2C, SD, and the display without running out of memory was the fiddly part
+- Split flag confidence, a vendor/OUI tell reads HIGH, an advertised name tell reads LOW, still a flag, just softer
+- Did an open source pass on the whole cluster tree, stripped the comments and internal notes, rebuilt every image, verified all four boards live, and staged the firmware plus web flasher entries and docs
+
+**Reference:** [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)(browser side durable store); ESP IDF [WiFi coexistence](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-guides/coexist.html)
+**AI:** used an assistant to help work out the cursor + IndexedDB accumulation scheme so the browser, not the tiny device RAM, becomes the thing that never forgets a sighting
+
+## July 22, 2026
+
+- Started moving all the analysis onto the brain so the browser only draws, brain decides what a device is, browser decides how it looks This clears a cluster of reported bugs at once: BLE results stacking up, controls lagging once the payload gets big, and a refresh that starts but never finishes
+- Root caused it, the browser was being fed the raw per arm firehose, one row per device per scan window, while the brain's own deduped set got thrown away for display, so the payload grew as devices × windows until the AP choked
+- Built a session device table in the brain's PSRAM, one entry per device holding its latest record plus first/last seen and a count, served as a compact stream the browser upserts by device instead of stacking
+- Tripped over my own fix, the device line buffer was too small and truncated records mid JSON, so everything read as "unknown," matched it to the real line length and it cleared
+
+**Reference:** the capture writer line format in `main/capture_writer.c` is the contract the device table has to match
+
+<a id="current" name="current"></a>
+
+## July 24, 2026
+
+- Chased down an "almost every device shows as unknown" report It wasn't the dedupe and it wasn't the browser, the arms' identifier database partition was never being written, the cluster flash script only flashed the app, unlike the standalone recipe it never wrote `eui.bin`, so the arms had no vendor/class data and every record went out unclassified
+- Fixed it by writing the identifier blob straight to both arms' partitions with esptool(parttool hangs on the C5 under IDF 5.5), and made the fix durable by having the cluster flash script write it after every flash After that the arms resolve real vendors again(Samsung manufacturer data, Commscope APs) and the classes flow through to the report
+- Dropped cross arm dedupe on the brain, since the arms scan different channels the old dedupe was keeping only the first arm's copy of a device and often throwing away the copy that carried the resolved type, so both scansets now pass through verbatim and the browser does the collapsing The bounded device table stays as the AP friendly transport
+- Left a note on one still open: sighting timestamps are device uptime, not wall clock, so the report renders them as bogus dates, the clock sync only feeds the watchlist right now, not individual sightings, the fix is to stamp real epoch per device once the brain has a synced clock
+
+**Reference:** ESP IDF [partition tables](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-guides/partition-tables.html)(writing the identifier blob to a data partition via esptool)
 
 
 ---
