@@ -1,6 +1,5 @@
 ## Youtube stuff
 - [GhostStrats](https://www.youtube.com/@GhostStrats)
-- [CiferTech/techcifer](https://www.youtube.com/@techcifer)
 - [Valley Tech Solutions](https://www.youtube.com/@Valleytechsolutions) <!-- unverified handle -->
 
 ## espressif/ESP-IDF
