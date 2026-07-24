@@ -234,8 +234,6 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 **Reference:** wardriving dwell/channel plan reading(WiGLE, community wardrive builds)
 **AI:** used an assistant to help set up the GitHub wiki structure and its navigation(Home page, sidebar, page layout)
 
-<a id="current" name="current"></a>
-
 ## July 8, 2026
 
 - finalized the public release of the source code for the firmware and the wiki
