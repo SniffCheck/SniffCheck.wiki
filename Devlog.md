@@ -347,8 +347,6 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 
 **Reference:** the capture writer line format in `main/capture_writer.c` is the contract the device table has to match
 
-<a id="current" name="current"></a>
-
 ## July 24, 2026
 
 - Chased down an "almost every device shows as unknown" report It wasn't the dedupe and it wasn't the browser, the arms' identifier database partition was never being written, the cluster flash script only flashed the app, unlike the standalone recipe it never wrote `eui.bin`, so the arms had no vendor/class data and every record went out unclassified
@@ -357,6 +355,72 @@ Working notes from building SniffCheck, a small USB dongle that reads the RF aro
 - Left a note on one still open: sighting timestamps are device uptime, not wall clock, so the report renders them as bogus dates, the clock sync only feeds the watchlist right now, not individual sightings, the fix is to stamp real epoch per device once the brain has a synced clock
 
 **Reference:** ESP IDF [partition tables](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-guides/partition-tables.html)(writing the identifier blob to a data partition via esptool)
+
+## July 25, 2026
+
+- Renamed the cluster's language, Guard Dog, Watch List and Trackers Display only, no routes moved
+- Put Fetch Runner on a rAF loop that pauses on a hidden tab
+
+## July 26, 2026
+
+- Killed the phantom AirTags, a ringable Find My tag is now gated on the real separated bit We had been treating "is a Find My tag" as "is a lost one"
+- Built the RSSI locate, an arm parks on a target and the report turns it into a warmer/colder hunt No AoA on the C5, so it stays an honest gradient and says so
+- Started the tracker sound on the S3
+
+**Reference:** [DULT](https://datatracker.ietf.org/doc/draft-detecting-unwanted-location-trackers/)
+
+## July 28, 2026
+
+- Replaced the place memory The old Bloom filter blended home and work and could not be edited or forgotten Now a place is something you can name, rename and throw away
+
+**Reference:** [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter)
+
+## August 5, 2026
+
+- Ported the engine to the Xteink X4, one source tree and two targets
+- The two radios do not fit on a 320 KB part, 136 KB free at boot down to 14.5 KB after BLE init with BLE returning nothing So the scan is staged, each radio torn down before the next comes up, and BLE went from 0 to 34 devices
+- Gave Evil Twin a pair decision table, it only carried per AP booleans before so no alert could be traced back to whatever set it
+
+**Reference:** ESP IDF [coexistence](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-guides/coexist.html)
+
+## August 12, 2026
+
+- Scans archive to the SD card now, diffed against the ring 80 of 80 identical
+- `fflush` is not enough, FAT keeps the size at open until you `fsync`
+- The webflasher "Invalid head of packet (0x47)" was the S2 stub sitting in the S3 slot 0x47 is the `G` of Guru Meditation, the board was spelling out its own crash while we read it as a protocol byte
+- Released 87.0.112
+
+**Reference:** ESP IDF [FATFS](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/storage/fatfs.html)
+**AI:** used an assistant to work out that the 0x47 in the flasher error was the ROM's crash text rather than a protocol byte
+
+## August 13, 2026
+
+- Fixed the 0 byte archives, a boot session never reached the 32 record flush threshold so FAT kept the size at open
+- Fixed the environment key, `ie_pattern_hash` is per frame so it re-keyed the same AP every scan and confidence never accumulated 0% to 100% to known after
+- Released 87.0.113
+
+**AI:** used an assistant to chase the 0 byte archives back to the flush threshold, and to spot that a per frame hash can never be a stable place key
+
+<a id="current" name="current"></a>
+
+## August 14, 2026
+
+- Wrote the vendor database to `0x310000` and the C5 dropped into a ROM boot loop
+- Not the data, not a corrupt image, `verify_flash` passes while it loops It dies in ROM before the bootloader prints a line Only a physical replug clears it
+
+<a id="current" name="current"></a>
+
+## August 15, 2026
+
+- Both arms came up as Arm 1 on `0x11` It was the build, `ARM_INDEX` is compile time and defaults to 1, and the flasher shipped one image built with that default
+- Took addressing out of the build An arm claims its own I2C slot at boot and keeps it in NVS One image serves every arm
+- The split was already there, `cl_plan_t` always carried `n_arms` and `arm_slot` and was fed hardcoded twos The brain now plans whoever answers, so one arm sweeps everything
+- Gave the S3 its own screen back instead of mirroring the brain
+- Verified on a brain, one arm and an S3, 136 records in, 137 unique out, zero bus resets The two arm split is code verified only
+- Released 87.0.114
+
+**Reference:** ESP IDF [I2C](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/peripherals/i2c.html)
+**AI:** used an assistant to work through the runtime slot claim and the re-plan when an arm joins or drops
 
 
 ---
